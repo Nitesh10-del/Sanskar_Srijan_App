@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanskar Srijan - Joyful Learning Portal</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="../data.js"></script>
+    <style>
+        :root {
+            --pastel-pink: #fce4ec;
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --pastel-yellow: #fffde7;
+            --pastel-purple: #f3e5f5;
+            --primary-dark: #2c3e50;
+            --accent-soft: #ff8a80;
+        }
+
+        body {
+            background-color: #fcfcfc;
+            font-family: 'Lexend', 'Inter', sans-serif;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.02);
+            z-index: 1000;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 50px;
+            text-decoration: none;
+            color: var(--primary-dark);
+        }
+
+        .logo-box i {
+            font-size: 2rem;
+            color: var(--accent-soft);
+        }
+
+        .logo-box span {
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            margin-bottom: 8px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .menu-item:hover {
+            background: var(--pastel-blue);
+            color: #1976d2;
+        }
+
+        .menu-item.active {
+            background: var(--accent-soft);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, white, var(--pastel-blue));
+            padding: 30px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .content-section {
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Fun Cards */
+        .joy-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            margin-bottom: 30px;
+            border: 2px solid transparent;
+            transition: transform 0.3s;
+        }
+
+        .joy-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .joy-card.pink {
+            border-color: #ffcdd2;
+        }
+
+        .joy-card.blue {
+            border-color: #bbdefb;
+        }
+
+        .joy-card.green {
+            border-color: #c8e6c9;
+        }
+
+        .joy-card.yellow {
+            border-color: #fff9c4;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Performance View */
+        .marks-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .subject-tag {
+            background: var(--pastel-pink);
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .score-val {
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: var(--accent-soft);
+        }
+
+        /* Homework Row */
+        .hw-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        .btn-joy {
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn-download {
+            background: var(--pastel-blue);
+            color: #1976d2;
+        }
+
+        .btn-status {
+            background: var(--pastel-green);
+            color: #2e7d32;
+        }
+
+        /* Teacher Attendance Table */
+        .att-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .att-table tr {
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.02);
+        }
+
+        .att-table td {
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        /* Toggle Button */
+        .toggle-btn {
+            width: 50px;
+            height: 25px;
+            background: #ddd;
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #4caf50;
+        }
+
+        .toggle-btn::after {
+            content: '';
+            width: 21px;
+            height: 21px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+
+        .toggle-btn.active::after {
+            left: 27px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+                padding: 30px 10px;
+            }
+
+            .sidebar span,
+            .logo-box span {
+                display: none;
+            }
+
+            .header-card {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <a href="../index.html" class="logo-box">
+                <i class="fas fa-shapes"></i>
+                <span>Sanskar Srijan</span>
+            </a>
+            <div id="sidebarMenu">
+                <!-- Populated by JS -->
+            </div>
+            <div style="margin-top: auto;">
+                <div class="menu-item" onclick="logout()" style="color: coral;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header-card">
+                <div>
+                    <h1 id="welcomeText" style="font-weight: 900; font-size: 2.22rem; margin: 0;">Hello, <span
+                            id="userNameHeader">Parent</span>! 🌟</h1>
+                    <p id="subWelcome" style="color: #888; font-weight: 600; margin-top: 5px;">Ready for some joyful
+                        learning today?</p>
+                </div>
+                <div
+                    style="display: flex; align-items: center; gap: 15px; background: white; padding: 10px 25px; border-radius: 20px; box-shadow: var(--shadow-sm);">
+                    <div id="userBadge"
+                        style="width: 50px; height: 50px; background: #ffe0b2; color: #f57c00; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900;">
+                        P</div>
+                    <div style="text-align: left;">
+                        <h4 id="userRoleHeader" style="margin: 0; font-weight: 800;">Parent</h4>
+                        <p id="userClassInfo" style="margin: 0; font-size: 0.8rem; color: #aaa;"></p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ========================================== -->
+            <!-- PARENT PORTAL SECTIONS -->
+            <!-- ========================================== -->
+
+            <!-- Parent Home (Announcements) -->
+            <section id="p-home" class="content-section">
+                <div class="joy-card blue" style="background: linear-gradient(to right, #e3f2fd, #ffffff);">
+                    <h2 class="card-title" style="color: #1976d2;"><i class="fas fa-bullhorn"></i> Important Notices &
+                        Events</h2>
+                    <div id="announcementList">
+                        <!-- Dynamic Announcements -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Parent Academic (Report Card) -->
+            <section id="p-academic" class="content-section">
+                <div class="info-grid">
+                    <div class="joy-card pink">
+                        <h2 class="card-title" style="color: #c62828;"><i class="fas fa-star"></i> Academic Performance
+                        </h2>
+                        <div id="subjectListMarks">
+                            <!-- Dynamic Marks -->
+                        </div>
+                    </div>
+                    <div class="joy-card yellow">
+                        <h2 class="card-title" style="color: #f9a825;"><i class="fas fa-medal"></i> Best Area & Feedback
+                        </h2>
+                        <div
+                            style="background: var(--pastel-yellow); padding: 25px; border-radius: 20px; border: 2px dashed #fdd835;">
+                            <h3 id="bestAreaVal" style="margin: 0 0 10px; color: #f57f17;">...</h3>
+                            <p id="teacherFeedbackVal"
+                                style="font-style: italic; color: #666; font-size: 0.95rem; line-height: 1.6;"></p>
+                        </div>
+                        <div style="margin-top: 25px;">
+                            <h4 style="font-weight: 800; color: #444;">Teacher's Remark:</h4>
+                            <p id="progressReportVal"
+                                style="color: #555; background: #fafafa; padding: 15px; border-radius: 15px; font-size: 0.9rem;">
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Parent Homework -->
+            <section id="p-homework" class="content-section">
+                <div class="joy-card green">
+                    <h2 class="card-title" style="color: #2e7d32;"><i class="fas fa-pencil-alt"></i> Daily Homework &
+                        Worksheets</h2>
+                    <div id="homeworkListContainer">
+                        <!-- Dynamic Homework -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Parent Guidance -->
+            <section id="p-guidance" class="content-section">
+                <div class="joy-card pink">
+                    <h2 class="card-title" style="color: #d81b60;"><i class="fas fa-magic"></i> Expert Guidance for Home
+                    </h2>
+                    <p style="color: #777; margin-bottom: 25px;">Follow these specialized tips from our teachers to
+                        support your child's natural growth.</p>
+                    <div id="guidanceList" class="info-grid">
+                        <!-- Dynamic Tips -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TEACHER PORTAL SECTIONS -->
+            <!-- ========================================== -->
+
+            <!-- Teacher Attendance -->
+            <section id="t-attendance" class="content-section">
+                <div class="joy-card green">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                        <h2 class="card-title" style="margin: 0; color: #2e7d32;"><i class="fas fa-calendar-check"></i>
+                            Daily Attendance Register</h2>
+                        <select id="t-classSelect" class="form-input" style="width: auto;"
+                            onchange="loadClassAttendance()">
+                            <option value="Nursery">Nursery</option>
+                            <option value="LKG">LKG</option>
+                            <option value="UKG">UKG</option>
+                            <option value="Class 1" selected>Class 1</option>
+                        </select>
+                    </div>
+                    <table class="att-table">
+                        <thead>
+                            <tr style="box-shadow: none; background: transparent;">
+                                <th>Roll No.</th>
+                                <th style="text-align: left;">Student Name</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <!-- Dynamic Table -->
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 30px; text-align: right;">
+                        <button class="btn btn-status" style="padding: 15px 40px;" onclick="saveAttendance()">Save
+                            Attendance Register Today</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Teacher Homework -->
+            <section id="t-homework" class="content-section">
+                <div class="joy-card blue">
+                    <h2 class="card-title" style="color: #1976d2;"><i class="fas fa-file-upload"></i> Upload Homework
+                        Class-wise</h2>
+                    <div class="info-grid">
+                        <div class="form-group">
+                            <label>Assigned Class</label>
+                            <select id="t-hwClass" class="form-input">
+                                <option>Nursery</option>
+                                <option>LKG</option>
+                                <option>UKG</option>
+                                <option selected>Class 1</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" id="t-hwSubject" class="form-input" placeholder="e.g. Maths, Drawing">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Task Description</label>
+                        <textarea id="t-hwTask" class="form-input" style="height: 120px;"
+                            placeholder="What should the little ones do?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Worksheet / File Support</label>
+                        <div
+                            style="border: 2px dashed #bbdefb; padding: 20px; border-radius: 20px; text-align: center; cursor: pointer; background: var(--pastel-blue);">
+                            <i class="fas fa-cloud-upload-alt fa-2x" style="color: #1976d2; margin-bottom: 10px;"></i>
+                            <p style="margin: 0; font-size: 0.9rem; color: #1976d2;">Click to Attach Worksheet PDF/Image
+                            </p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; padding: 15px;"
+                        onclick="alert('Homework Published to Parents Dashboard!')">Publish Homework</button>
+                </div>
+            </section>
+
+            <!-- Teacher Results -->
+            <section id="t-results" class="content-section">
+                <div class="joy-card pink">
+                    <h2 class="card-title" style="color: #c62828;"><i class="fas fa-file-alt"></i> Student Records &
+                        Results</h2>
+                    <p style="color: #777; margin-bottom: 30px;">Manage marks, feedback, and performance tracking for
+                        each student.</p>
+                    <div id="studentSelectionGrid" class="info-grid">
+                        <!-- Dynamic Student Cards -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Edit Marks Modal -->
+    <div id="marksModal" class="modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div
+            style="background: white; padding: 40px; border-radius: 30px; width: 500px; max-width: 90%; position: relative;">
+            <button onclick="closeMarksModal()"
+                style="position: absolute; right: 20px; top: 20px; border: none; background: none; font-size: 2rem; cursor: pointer;">&times;</button>
+            <h3 id="m-studentName" style="margin-top: 0;">Upload Marks for Vihaan</h3>
+            <div class="form-group">
+                <label>Mathematics</label>
+                <input type="number" class="form-input" value="95">
+            </div>
+            <div class="form-group">
+                <label>English</label>
+                <input type="number" class="form-input" value="92">
+            </div>
+            <div class="form-group">
+                <label>Best Area Remarks</label>
+                <input type="text" class="form-input" value="Very creative at drawing">
+            </div>
+            <div class="form-group">
+                <label>Teacher's Growth Remark</label>
+                <textarea class="form-input" style="height: 60px;">Excellent progress in maths logic.</textarea>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;"
+                onclick="alert('Result Updated Successfully!'); closeMarksModal();">Save & Upload Results</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('happyKidsUser'));
+            if (!user) { window.location.href = '../auth/login.html'; return; }
+
+            // Common Header Updates
+            document.getElementById('userNameHeader').textContent = user.name.split(' ')[0];
+            document.getElementById('userRoleHeader').textContent = user.role.replace('_', ' ');
+            document.getElementById('userBadge').textContent = user.name.charAt(0);
+            document.getElementById('userBadge').style.background = user.role === 'teacher' ? '#c8e6c9' : '#ffe0b2';
+            document.getElementById('userBadge').style.color = user.role === 'teacher' ? '#2e7d32' : '#f57c00';
+
+            const menu = document.getElementById('sidebarMenu');
+            let items = [];
+
+            if (user.role === 'teacher') {
+                items = [
+                    { id: 't-attendance', icon: 'fas fa-calendar-check', label: 'Attendance' },
+                    { id: 't-homework', icon: 'fas fa-book', label: 'Homework' },
+                    { id: 't-results', icon: 'fas fa-chart-line', label: 'Results' }
+                ];
+                loadClassAttendance();
+                loadTeacherResultsView();
+            } else {
+                items = [
+                    { id: 'p-home', icon: 'fas fa-home', label: 'Overview' },
+                    { id: 'p-academic', icon: 'fas fa-graduation-cap', label: 'Academic' },
+                    { id: 'p-homework', icon: 'fas fa-pencil-alt', label: 'Homework' },
+                    { id: 'p-guidance', icon: 'fas fa-lightbulb', label: 'Guidance' }
+                ];
+                loadParentDashboard(user);
+            }
+
+            items.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = 'menu-item';
+                div.innerHTML = `<i class="${item.icon}"></i> <span>${item.label}</span>`;
+                div.onclick = () => showTab(item.id, div);
+                menu.appendChild(div);
+                if (i === 0) div.click();
+            });
+        });
+
+        function showTab(id, el) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        /* PARENT DASHBOARD LOGIC */
+        function loadParentDashboard(user) {
+            // Find student data linked to parent email
+            const student = window.SCHOOL_DATA.students.find(s => s.parentEmail === user.parentEmail) || window.SCHOOL_DATA.students[0];
+            document.getElementById('userClassInfo').textContent = student.class + " | Roll: " + student.roll;
+
+            // Load Announcements
+            const announceList = document.getElementById('announcementList');
+            announceList.innerHTML = '';
+            window.SCHOOL_DATA.announcements.forEach(a => {
+                announceList.innerHTML += `
+                    <div style="background: white; padding: 20px; border-radius: 15px; margin-bottom: 12px; display: flex; gap: 15px; align-items: flex-start;">
+                        <span style="background: ${a.type === 'Notice' ? '#ffcdd2' : '#bbdefb'}; color: ${a.type === 'Notice' ? '#b71c1c' : '#0d47a1'}; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 800;">${a.type}</span>
+                        <div>
+                            <h4 style="margin: 0 0 5px; font-weight: 800;">${a.title}</h4>
+                            <p style="margin: 0; font-size: 0.85rem; color: #666;">${a.content}</p>
+                            <small style="color: #aaa; margin-top: 5px; display: block;">${a.date}</small>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Load Performance
+            const marksList = document.getElementById('subjectListMarks');
+            marksList.innerHTML = '';
+            for (let sub in student.performance) {
+                marksList.innerHTML += `
+                    <div class="marks-row">
+                        <span class="subject-tag">${sub}</span>
+                        <span class="score-val">${student.performance[sub]}/100</span>
+                    </div>
+                `;
+            }
+            document.getElementById('bestAreaVal').textContent = student.bestField;
+            document.getElementById('teacherFeedbackVal').textContent = `"${student.teacherRemarks}"`;
+            document.getElementById('progressReportVal').textContent = student.progressReport;
+
+            // Load Homework
+            const hwContainer = document.getElementById('homeworkListContainer');
+            hwContainer.innerHTML = '';
+            student.homework.forEach(hw => {
+                hwContainer.innerHTML += `
+                    <div class="hw-row">
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0 0 5px; font-weight: 800;">${hw.subject}</h4>
+                            <p style="margin: 0; font-size: 0.9rem; color: #555;">${hw.task}</p>
+                            <small style="color: #999;">Due: ${hw.date}</small>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn-joy btn-download" onclick="alert('Downloading Worksheet PDF...')"><i class="fas fa-download"></i> Worksheet</button>
+                            <button class="btn-joy btn-status" style="opacity: ${hw.status === 'Completed' ? 1 : 0.5}">${hw.status}</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Load Guidance Tips
+            const guideContainer = document.getElementById('guidanceList');
+            guideContainer.innerHTML = '';
+            student.parentGuidance.forEach((tip, i) => {
+                guideContainer.innerHTML += `
+                    <div style="background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.02); display: flex; gap: 15px;">
+                        <span style="font-size: 1.5rem;">💡</span>
+                        <p style="margin:0; font-size: 0.95rem; color: #555;">${tip}</p>
+                    </div>
+                `;
+            });
+        }
+
+        /* TEACHER DASHBOARD LOGIC */
+        function loadClassAttendance() {
+            const cls = document.getElementById('t-classSelect').value;
+            const students = window.SCHOOL_DATA.classes[cls] || [];
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+
+            students.forEach(s => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="text-align: center; font-weight: 800;">${s.roll}</td>
+                        <td style="font-weight: 700;">${s.name}</td>
+                        <td style="text-align: center;">
+                            <div class="toggle-btn active" onclick="this.classList.toggle('active')"></div>
+                        </td>
+                        <td style="text-align: center;">
+                            <button class="btn btn-download" style="padding: 5px 12px; font-size: 0.7rem;">History</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function loadTeacherResultsView() {
+            const cls = "Class 1"; // Demo
+            const students = window.SCHOOL_DATA.classes[cls] || [];
+            const grid = document.getElementById('studentSelectionGrid');
+            grid.innerHTML = '';
+
+            students.forEach(s => {
+                grid.innerHTML += `
+                    <div class="joy-card blue" style="padding: 20px; cursor: pointer;" onclick="openMarksModal('${s.name}')">
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <div style="width: 40px; height: 40px; background: #e3f2fd; color: #1976d2; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900;">${s.name.charAt(0)}</div>
+                            <div>
+                                <h4 style="margin: 0;">${s.name}</h4>
+                                <p style="margin: 0; font-size: 0.75rem; color: #aaa;">Roll: ${s.roll}</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; margin-top: 15px; padding: 8px; font-size: 0.8rem;">Update Results</button>
+                    </div>
+                `;
+            });
+        }
+
+        function openMarksModal(name) {
+            document.getElementById('m-studentName').textContent = "Upload Marks for " + name;
+            document.getElementById('marksModal').style.display = 'flex';
+        }
+
+        function closeMarksModal() {
+            document.getElementById('marksModal').style.display = 'none';
+        }
+
+        function saveAttendance() {
+            alert('Attendance Registry for Today has been saved student-wise and synced with the Master Portal!');
+        }
+
+        function logout() {
+            localStorage.removeItem('happyKidsUser');
+            window.location.href = '../index.html';
+        }
+    </script>
+</body>
+
+</html>

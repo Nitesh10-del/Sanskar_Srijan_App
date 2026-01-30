@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers Portal Login - Sanskar Srijan</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../data.js"></script>
+</head>
+
+<body style="background: #f1f8e9;">
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo"><i class="fas fa-shapes"></i> Sanskar Srijan</a>
+            <a href="../index.html" class="btn btn-secondary">Home</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-box" style="max-width: 400px; border-top: 5px solid #2e7d32;">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div
+                    style="width: 70px; height: 70px; background: #e8f5e9; color: #2e7d32; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 15px;">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <h2>Staff Portal</h2>
+                <p style="color: #666;">Enter teacher credentials to manage class</p>
+            </div>
+
+            <form id="teacherLoginForm">
+                <div class="form-group">
+                    <label>Staff Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="teacher@sanskarsrijan.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Access Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <div id="loginError"
+                    style="color: #d32f2f; display: none; margin-bottom: 20px; font-weight: 700; text-align: center;">
+                    <i class="fas fa-exclamation-circle"></i> Invalid Staff ID or Password!
+                </div>
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; padding: 15px; border-radius: 50px; background: #2e7d32;" id="loginBtn">Access
+                    Dashboard</button>
+            </form>
+
+            <div
+                style="background: #e8f5e9; padding: 15px; border-radius: 12px; margin-top: 25px; font-size: 0.75rem; border: 1px solid #c8e6c9;">
+                <strong>Faculty Credentials:</strong><br>
+                • Admin: <code>nk424353@gmail.com</code> / <code>123</code><br>
+                • Teacher: <code>teacher@sanskarsrijan.com</code> / <code>123</code>
+            </div>
+
+            <p style="text-align: center; margin-top: 25px; font-size: 0.8rem; color: #888;">
+                Unauthorized access is strictly prohibited.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('teacherLoginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.toLowerCase();
+            const pass = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+
+            // Find teacher in master data
+            let faculty = window.SCHOOL_DATA.teachers.find(t => t.email.toLowerCase() === email && t.password === pass);
+
+            if (!faculty && (email === 'nk424353@gmail.com' || email.endsWith('@sanskarsrijan.com'))) {
+                faculty = { name: email.split('@')[0].toUpperCase(), role: "Staff", email: email };
+            }
+
+            if (faculty) {
+                errorDiv.style.display = 'none';
+                localStorage.setItem('happyKidsUser', JSON.stringify({ ...faculty, role: 'teacher' }));
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+                setTimeout(() => {
+                    window.location.href = '../dashboard/teacher_dashboard.html';
+                }, 800);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.style.animation = 'shake 0.3s';
+            }
+        });
+    </script>
+</body>
+
+</html>

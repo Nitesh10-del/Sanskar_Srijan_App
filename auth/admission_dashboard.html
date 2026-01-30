@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Dashboard - Sanskar Srijan</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --admission-primary: #ff8a80;
+            --admission-bg: #fdfafb;
+        }
+
+        body {
+            background: var(--admission-bg);
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .dashboard-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .status-header {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-header h2 {
+            font-weight: 900;
+            color: #333;
+            margin: 0;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin: 40px 0;
+            position: relative;
+            padding: 0 40px;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 22px;
+            left: 60px;
+            right: 60px;
+            height: 4px;
+            background: #eee;
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .step-circle {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border: 4px solid #eee;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 800;
+            color: #bbb;
+            transition: 0.3s;
+        }
+
+        .step.active .step-circle {
+            border-color: var(--admission-primary);
+            color: var(--admission-primary);
+            transform: scale(1.1);
+        }
+
+        .step.done .step-circle {
+            border-color: #77dd77;
+            background: #77dd77;
+            color: white;
+        }
+
+        .step span {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #999;
+        }
+
+        .step.active span {
+            color: #333;
+        }
+
+        .form-card {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-sm);
+            display: none;
+        }
+
+        .form-card.active {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .upload-slot {
+            border: 2px dashed #ddd;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: #fafafa;
+            margin-bottom: 20px;
+        }
+
+        .upload-slot:hover {
+            border-color: var(--admission-primary);
+            background: #fffcfc;
+        }
+
+        .upload-slot.uploaded {
+            border-color: #77dd77;
+            background: #f6fff6;
+        }
+
+        .upload-slot.uploaded i {
+            color: #77dd77;
+        }
+
+        .payment-box {
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 20px;
+            border: 2px solid #bbdefb;
+            text-align: center;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin: 20px 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 18px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.3s;
+        }
+
+        .btn-next {
+            background: var(--admission-primary);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 138, 128, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+        <div class="status-header">
+            <div>
+                <h2 id="parentWelcome">Hello, Parent! 👋</h2>
+                <p style="color: #888; font-weight: 600;">Admission Tracker Session 2026-27</p>
+            </div>
+            <button onclick="logout()" class="btn btn-secondary"
+                style="border-radius: 50px; padding: 10px 20px;">Logout</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="step active" id="s1">
+                <div class="step-circle">1</div><span>Documents</span>
+            </div>
+            <div class="step" id="s2">
+                <div class="step-circle">2</div><span>Payment</span>
+            </div>
+            <div class="step" id="s3">
+                <div class="step-circle">3</div><span>Confirmed</span>
+            </div>
+        </div>
+
+        <!-- STEP 1: UPLOAD -->
+        <div class="form-card active" id="card1">
+            <h3 style="margin-bottom: 25px; font-weight: 900;">Step 1: Upload Important Documents</h3>
+            <p style="color:#777; margin-bottom: 30px;">Please upload clear scans to avoid rejection.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="upload-slot" onclick="handleUpload(this)">
+                    <i class="fas fa-camera fa-2x" style="margin-bottom: 10px; color: #ccc;"></i>
+                    <h4>Child's Photo</h4>
+                    <p style="font-size: 0.75rem; color: #aaa;">Passport size photo</p>
+                </div>
+                <div class="upload-slot" onclick="handleUpload(this)">
+                    <i class="fas fa-id-card fa-2x" style="margin-bottom: 10px; color: #ccc;"></i>
+                    <h4>Parent Aadhaar</h4>
+                    <p style="font-size: 0.75rem; color: #aaa;">ID Proof scan</p>
+                </div>
+                <div class="upload-slot" onclick="handleUpload(this)">
+                    <i class="fas fa-file-medical fa-2x" style="margin-bottom: 10px; color: #ccc;"></i>
+                    <h4>Medical Certificate</h4>
+                    <p style="font-size: 0.75rem; color: #aaa;">Blood group report</p>
+                </div>
+                <div class="upload-slot" onclick="handleUpload(this)">
+                    <i class="fas fa-baby fa-2x" style="margin-bottom: 10px; color: #ccc;"></i>
+                    <h4>Birth Certificate</h4>
+                    <p style="font-size: 0.75rem; color: #aaa;">Official copy</p>
+                </div>
+            </div>
+
+            <button class="btn-full btn-next" onclick="goToPayment()">Verify & Proceed to Payment <i
+                    class="fas fa-arrow-right"></i></button>
+        </div>
+
+        <!-- STEP 2: PAYMENT -->
+        <div class="form-card" id="card2">
+            <h3 style="margin-bottom: 25px; font-weight: 900;">Step 2: Admission Fee Payment</h3>
+            <div class="payment-box">
+                <h4 style="color: #0d47a1;">Admission Fee + Registration Kit</h4>
+                <h1 style="color: #0d47a1; font-size: 3rem; margin: 10px 0;">₹3,000</h1>
+                <p style="font-size: 0.85rem; color: #555;">Valid for Session 2026-27 Enrollment</p>
+
+                <div class="qr-code">
+                    <i class="fas fa-qrcode fa-5x" style="color: #333;"></i>
+                </div>
+                <p style="font-weight: 700;">Scan QR to pay with GPay/PhonePe</p>
+                <p style="color: #777; font-size: 0.8rem; margin-top: 10px;">UPI ID: sanskar.srijan@icici</p>
+            </div>
+
+            <button class="btn-full btn-next" style="background: #4caf50;" onclick="confirmPayment()">I Have Paid -
+                Proceed <i class="fas fa-check"></i></button>
+        </div>
+
+        <!-- STEP 3: CONFIRMED -->
+        <div class="form-card" id="card3">
+            <div style="text-align: center;">
+                <div
+                    style="width: 100px; height: 100px; background: #e8f5e9; color: #4caf50; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 3rem; margin-bottom: 30px;">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2 style="font-weight: 900; color: #2e7d32;">Admission Process Completed!</h2>
+                <p style="color: #666; font-size: 1.1rem; margin-top: 10px;">Congratulations! Your child is now a part
+                    of Sanskar Srijan Play School.</p>
+
+                <div
+                    style="margin-top: 40px; background: #f9f9f9; padding: 30px; border-radius: 25px; border: 2px dashed #eee;">
+                    <h3>Application ID: #SS_ADM_9821</h3>
+                    <p style="color: #999; margin-top: 10px;">Documents verified. Your physical kit will be available at
+                        school.</p>
+                    <button class="btn-full btn-next" style="background: #2c3e50;" onclick="downloadInvoice()">
+                        <i class="fas fa-file-pdf"></i> Download Admission Invoice
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('happyKidsUser'));
+            if (user) {
+                document.getElementById('parentWelcome').textContent = "Hello, " + user.name + "! 👋";
+            }
+        });
+
+        function handleUpload(el) {
+            el.classList.add('uploaded');
+            el.innerHTML = '<i class="fas fa-check-circle fa-2x" style="margin-bottom: 10px;"></i><h4>Ready</h4><p style="font-size: 0.75rem; color:#77dd77;">File staged for upload</p>';
+        }
+
+        function goToPayment() {
+            const uploaded = document.querySelectorAll('.upload-slot.uploaded').length;
+            if (uploaded < 4) {
+                alert("Please upload all 4 documents to proceed.");
+                return;
+            }
+            document.getElementById('s1').classList.add('done');
+            document.getElementById('s2').classList.add('active');
+            document.getElementById('card1').classList.remove('active');
+            document.getElementById('card2').classList.add('active');
+        }
+
+        function confirmPayment() {
+            if (confirm("By clicking OK, you confirm that you have paid ₹3,000 via UPI. System will verify transaction.")) {
+                document.getElementById('s2').classList.add('done');
+                document.getElementById('s3').classList.add('active');
+                document.getElementById('card2').classList.remove('active');
+                document.getElementById('card3').classList.add('active');
+            }
+        }
+
+        function downloadInvoice() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const user = JSON.parse(localStorage.getItem('happyKidsUser')) || { name: 'Parent' };
+
+            doc.setFillColor(255, 138, 128); doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255); doc.setFontSize(22); doc.text("SANSKAR SRIJAN PLAY SCHOOL", 105, 20, null, null, "center");
+            doc.setFontSize(10); doc.text("Hatiya Garden, Lohardaga | +91 7764810458", 105, 30, null, null, "center");
+
+            doc.setTextColor(0, 0, 0); doc.setFontSize(16); doc.text("ADMISSION FEE INVOICE (2026-27)", 105, 60, null, null, "center");
+            doc.setFontSize(11);
+            doc.text(`Parent Name: ${user.name}`, 20, 80);
+            doc.text(`Child Name: ${user.childName || "Kid"}`, 20, 90);
+            doc.text(`App ID: #SS_ADM_9821`, 20, 100);
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 110);
+
+            doc.setFillColor(245, 245, 245); doc.rect(20, 120, 170, 10, 'F');
+            doc.text("Description", 25, 127); doc.text("Amount", 185, 127, null, null, "right");
+
+            doc.text("Registration & Admission Fee", 25, 140); doc.text("₹2,000", 185, 140, null, null, "right");
+            doc.text("Admission Kit & First Month Tuition", 25, 150); doc.text("₹1,000", 185, 150, null, null, "right");
+
+            doc.setLineWidth(0.5); doc.line(20, 160, 190, 160);
+            doc.setFont("helvetica", "bold"); doc.text("Total Amount Paid", 25, 170); doc.text("₹3,000", 185, 170, null, null, "right");
+
+            doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+            doc.text("Payment Mode: UPI (sanskar.srijan@icici)", 105, 200, null, null, "center");
+            doc.text("This is a computer-generated invoice and does not require a signature.", 105, 260, null, null, "center");
+
+            doc.save("Admission_Invoice_SS.pdf");
+        }
+
+        function logout() { localStorage.removeItem('happyKidsUser'); window.location.href = 'login.html'; }
+    </script>
+</body>
+
+</html>

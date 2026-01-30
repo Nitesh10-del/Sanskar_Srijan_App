@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Portal - Sanskar Srijan</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="../data.js"></script>
+</head>
+
+<body style="background: #fff9f9;">
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo"><i class="fas fa-shapes"></i> Sanskar Srijan</a>
+            <a href="../index.html" class="btn btn-secondary">Home</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-box" style="max-width: 400px; border-top: 5px solid var(--color-primary);">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div
+                    style="width: 70px; height: 70px; background: var(--color-peach); color: var(--color-primary); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 15px;">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <h2>Parent Portal</h2>
+                <p style="color: #666;">View your child's progress</p>
+            </div>
+
+            <form id="parentLoginForm">
+                <div class="form-group">
+                    <label>Registered Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="parent@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <div id="loginError"
+                    style="color: #d32f2f; display: none; margin-bottom: 20px; font-weight: 700; text-align: center;">
+                    <i class="fas fa-exclamation-circle"></i> Invalid Login Details!
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: 50px; padding: 15px;"
+                    id="loginBtn">Enter Dashboard</button>
+            </form>
+
+            <div
+                style="background: #fff3f3; padding: 15px; border-radius: 12px; margin-top: 20px; font-size: 0.75rem; border: 1px solid #ffcdd2;">
+                <strong>Study Child Records (Demo):</strong><br>
+                • Email: <code>vihaan@parent.com</code> / Pass: <code>123</code><br>
+                • Email: <code>kavya@parent.com</code> / Pass: <code>123</code>
+            </div>
+
+            <div style="margin-top: 25px; text-align: center; font-size: 0.85rem; color: #888;">
+                New student? <a href="register.html" style="color: var(--color-primary); font-weight: 700;">Apply for
+                    Admission</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('parentLoginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.toLowerCase();
+            const pass = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+
+            let foundUser = null;
+
+            // 1. Check Enrolled Students (Master Data)
+            const student = window.SCHOOL_DATA.students.find(s => s.parentEmail.toLowerCase() === email && s.password === pass);
+            if (student) {
+                foundUser = { ...student, role: 'enrolled_parent' };
+            }
+
+            // 2. Check Registered Applicants (LocalStorage)
+            if (!foundUser) {
+                const allUsers = JSON.parse(localStorage.getItem('allUsers') || '[]');
+                const localUser = allUsers.find(u => u.email.toLowerCase() === email && u.password === pass);
+                if (localUser) foundUser = localUser;
+            }
+
+            // 3. Demo Bypass (For testing convenience)
+            if (!foundUser && (email.includes('gmail.com') || email === 'vihaan@parent.com')) {
+                foundUser = { name: email.split('@')[0], email: email, role: 'new_parent' };
+            }
+
+            if (foundUser) {
+                errorDiv.style.display = 'none';
+                localStorage.setItem('happyKidsUser', JSON.stringify(foundUser));
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+                btn.style.opacity = '0.7';
+
+                setTimeout(() => {
+                    if (foundUser.role === 'enrolled_parent') {
+                        window.location.href = '../dashboard/index.html';
+                    } else {
+                        window.location.href = 'admission_dashboard.html';
+                    }
+                }, 800);
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.style.animation = 'shake 0.3s';
+            }
+        });
+    </script>
+</body>
+
+</html>
