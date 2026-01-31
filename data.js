@@ -82,6 +82,7 @@ const SCHOOL_DATA = {
 
     // 4. CLASS REGISTRY (For Teachers)
     classes: {
+        "Pre-Nursery": [],
         "Nursery": [
             { id: "S201", name: "Kavya Goel", roll: "N01" },
             { id: "S202", name: "Advik Raj", roll: "N02" },
@@ -95,7 +96,8 @@ const SCHOOL_DATA = {
             { id: "S104", name: "Rohan Jha", roll: "104" }
         ],
         "LKG": [{ id: "S301", name: "Monu", roll: "L01" }, { id: "S302", name: "Tiku", roll: "L02" }],
-        "UKG": [{ id: "S401", name: "Aryan", roll: "U01" }, { id: "S402", name: "Sana", roll: "U02" }]
+        "UKG": [{ id: "S401", name: "Aryan", roll: "U01" }, { id: "S402", name: "Sana", roll: "U02" }],
+        "Class 2": []
     }
 };
 
